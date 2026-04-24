@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overthinking Simulator v2</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  color: white;
+  height: 100vh;
+  background: linear-gradient(-45deg, #0f0f0f, #1a1a2e, #16213e, #0f0f0f);
+  background-size: 400% 400%;
+  animation: bgMove 10s ease infinite;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* LANDING */
+#landing {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  width: 320px;
+}
+
+input {
+  padding: 12px;
+  width: 90%;
+  border: none;
+  border-radius: 10px;
+  margin-top: 10px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+button {
+  margin-top: 15px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+  color: white;
+  cursor: pointer;
+  width: 100%;
+  transition: 0.3s;
+}
+
+/* SIMULATOR */
+#simulator {
+  display: none;
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #0f0f0f;
+}
+
+.thought {
+  position: absolute;
+  font-size: 14px;
+  opacity: 0;
+  color: rgba(255,255,255,0.85);
+  animation: fadeIn 1s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* CALM SCREEN */
+#calm {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  background: radial-gradient(circle at center, #1a1a1a, #0f0f0f);
+}
+
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+.yes { background: #6c5ce7; color: white; }
+.soft { background: rgba(255,255,255,0.08); color: white; }
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="card">
+    <h1>Overthinking Simulator</h1>
+    <p>One thought becomes a universe in your head.</p>
+
+    <input id="inputThought" placeholder="I think I messed up today...">
+    <button onclick="startFromLanding()">Start Overthinking</button>
+  </div>
+</div>
+
+<!-- SIMULATOR -->
+<div id="simulator"></div>
+
+<!-- CALM -->
+<div id="calm">
+  <h1>Pause.</h1>
+  <p>Not every thought is true.</p>
+  <h3>Are you feeling better?</h3>
+
+  <div>
+    <button class="btn yes" onclick="resetSimulation()">Yes</button>
+    <button class="btn soft" onclick="resetSimulation()">Of course, yes</button>
+  </div>
+</div>
+
+<script>
+
+let stopSimulation = false;
+
+function startFromLanding() {
+  document.getElementById("landing").style.display = "none";
+  document.getElementById("simulator").style.display = "block";
+
+  stopSimulation = false;
+  startSimulation(document.getElementById("inputThought").value);
+}
+
+function isNegative(text) {
+  let negativeKeywords = [
+    "stupid","ruin","embarrassing","wrong","hate","never",
+    "mess","failed","worst","can’t","cannot","everything"
+  ];
+  return negativeKeywords.some(word => text.toLowerCase().includes(word));
+}
+
+let thoughts = [
+  "What if they noticed?",
+  "They probably think I'm stupid",
+  "Why did I say that?",
+  "I ruin everything",
+  "I should've stayed quiet",
+  "Everyone noticed",
+  "I'm embarrassing",
+  "I'll never fix myself"
+];
+
+function startSimulation(userInput = "I messed up today...") {
+
+  createThought(userInput, true);
+
+  let count = 0;
+
+  let interval = setInterval(() => {
+
+    if (stopSimulation) {
+      clearInterval(interval);
+      return;
+    }
+
+    let randomThought = thoughts[Math.floor(Math.random() * thoughts.length)];
+    createThought(randomThought);
+
+    count++;
+
+    if (count > 25) {
+      clearInterval(interval);
+      setTimeout(showCalm, 1200);
+    }
+
+  }, 450);
+}
+
+function createThought(text, center = false) {
+  let div = document.createElement("div");
+  div.className = "thought";
+  div.innerText = text;
+
+  let negative = isNegative(text);
+  let baseSize = negative ? 16 : 14;
+
+  div.style.fontSize = baseSize + "px";
+
+  if (center) {
+    div.style.left = "50%";
+    div.style.top = "50%";
+    div.style.transform = "translate(-50%, -50%)";
+    div.style.fontSize = "20px";
+  } else {
+    div.style.left = Math.random() * 90 + "%";
+    div.style.top = Math.random() * 90 + "%";
+  }
+
+  document.getElementById("simulator").appendChild(div);
+
+  setTimeout(() => {
+    div.style.opacity = "1";
+  }, 50);
+
+  setTimeout(() => {
+    div.style.opacity = "0";
+    setTimeout(() => div.remove(), 2000);
+  }, 3000);
+}
+
+function showCalm() {
+  document.getElementById("calm").style.display = "flex";
+}
+
+/* ⭐ UPDATED LOGIC (YOUR REQUEST) */
+function resetSimulation() {
+
+  stopSimulation = true;
+
+  document.getElementById("calm").style.display = "none";
+  document.getElementById("simulator").innerHTML = "";
+
+  showEndMessage();
+}
+
+/* FINAL END SCREEN */
+function showEndMessage() {
+  let sim = document.getElementById("simulator");
+  sim.style.display = "block";
+
+  let msg = document.createElement("div");
+  msg.style.position = "absolute";
+  msg.style.top = "50%";
+  msg.style.left = "50%";
+  msg.style.transform = "translate(-50%, -50%)";
+  msg.style.textAlign = "center";
+  msg.style.fontSize = "22px";
+  msg.style.opacity = "0";
+  msg.style.transition = "opacity 1.5s ease";
+  msg.innerHTML = "You are safe now.<br><br>Your thoughts are not facts.";
+
+  sim.appendChild(msg);
+
+  setTimeout(() => {
+    msg.style.opacity = "1";
+  }, 100);
+}
+
+</script>
+
+</body>
+</html>
